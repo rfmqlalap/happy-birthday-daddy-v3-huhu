@@ -8,6 +8,11 @@
 
 <style>
 
+    <button onclick="testMusic()">
+TEST MUSIC
+</button>
+
+    
 *{
     margin:0;
     padding:0;
@@ -277,7 +282,11 @@ const CANVA_LINK =
 
 let enteredCode = "";
 
-function startVerification(){
+function testMusic(){
+    document.getElementById("bgMusic").play();
+}
+    
+    function startVerification(){
 
     document.getElementById("popup").classList.remove("hidden");
 
