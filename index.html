@@ -61,20 +61,10 @@ button:hover{
     background:#2563eb;
 }
 
-input{
-    width:100%;
-    margin-top:15px;
-    padding:12px;
-    border:none;
-    border-radius:10px;
-    text-align:center;
-    font-size:16px;
-}
-
 #popup{
     position:fixed;
     inset:0;
-    background:rgba(0,0,0,.8);
+    background:rgba(0,0,0,.85);
     display:flex;
     justify-content:center;
     align-items:center;
@@ -85,7 +75,7 @@ input{
 .popup-card{
     background:#1e293b;
     width:100%;
-    max-width:400px;
+    max-width:420px;
     padding:25px;
     border-radius:20px;
     text-align:center;
@@ -121,6 +111,56 @@ input{
     margin-top:20px;
 }
 
+/* PASSCODE */
+
+#passcodeScreen{
+    margin-top:20px;
+}
+
+#dots{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin:20px 0 30px;
+}
+
+.dot{
+    width:18px;
+    height:18px;
+    border:2px solid white;
+    border-radius:50%;
+}
+
+.dot.filled{
+    background:white;
+}
+
+.keypad{
+    display:grid;
+    grid-template-columns:repeat(3,75px);
+    gap:15px;
+    justify-content:center;
+}
+
+.keypad button{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    font-size:26px;
+    padding:0;
+    margin:0;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);
+}
+
+.keypad button:hover{
+    background:rgba(255,255,255,.22);
+}
+
+.keypad button:active{
+    transform:scale(.95);
+}
+
 @media(max-width:500px){
 
     .card{
@@ -131,8 +171,14 @@ input{
         font-size:26px;
     }
 
-    button{
-        width:100%;
+    .keypad{
+        grid-template-columns:repeat(3,65px);
+    }
+
+    .keypad button{
+        width:65px;
+        height:65px;
+        font-size:22px;
     }
 
 }
@@ -173,31 +219,59 @@ CLICK HERE
 
 <div id="popup" class="hidden">
 
-    <div class="popup-card">
+<div class="popup-card">
 
-        <h2 id="popupTitle"></h2>
+<h2 id="popupTitle"></h2>
 
-        <br>
+<br>
 
-        <p id="popupText"></p>
+<p id="popupText"></p>
 
-        <input
-            id="birthdayInput"
-            class="hidden"
-            placeholder="MM/DD or Month Day"
-        >
+<div id="passcodeScreen" class="hidden">
 
-        <br><br>
+<div id="dots">
+<span class="dot"></span>
+<span class="dot"></span>
+<span class="dot"></span>
+<span class="dot"></span>
+</div>
 
-        <div id="popupButtons"></div>
+<div class="keypad">
 
-    </div>
+<button onclick="enterDigit('1')">1</button>
+<button onclick="enterDigit('2')">2</button>
+<button onclick="enterDigit('3')">3</button>
+
+<button onclick="enterDigit('4')">4</button>
+<button onclick="enterDigit('5')">5</button>
+<button onclick="enterDigit('6')">6</button>
+
+<button onclick="enterDigit('7')">7</button>
+<button onclick="enterDigit('8')">8</button>
+<button onclick="enterDigit('9')">9</button>
+
+<div></div>
+<button onclick="enterDigit('0')">0</button>
+<button onclick="deleteDigit()">⌫</button>
+
+</div>
+
+</div>
+
+<br>
+
+<div id="popupButtons"></div>
+
+</div>
 
 </div>
 
 <script>
 
-const CANVA_LINK = "https://happy-daddae-day.my.canva.site";
+const CANVA_LINK =
+"https://happy-daddae-day.my.canva.site";
+
+let enteredCode = "";
 
 function startVerification(){
 
@@ -209,7 +283,7 @@ function startVerification(){
     document.getElementById("popupText").innerText =
     "Are you Iah's husband?";
 
-    document.getElementById("birthdayInput")
+    document.getElementById("passcodeScreen")
     .classList.add("hidden");
 
     document.getElementById("popupButtons").innerHTML=`
@@ -221,45 +295,73 @@ function startVerification(){
 function showBirthdayQuestion(){
 
     document.getElementById("popupTitle").innerText =
-    "IDENTITY VERIFICATION";
+    "🔒 IDENTITY VERIFICATION";
 
     document.getElementById("popupText").innerText =
-    "When is your birthday?";
+    "Enter Your Birthday";
 
-    document.getElementById("birthdayInput")
+    document.getElementById("passcodeScreen")
     .classList.remove("hidden");
 
-    document.getElementById("popupButtons").innerHTML=`
-        <button onclick="checkBirthday()">OK</button>
-    `;
+    document.getElementById("popupButtons").innerHTML="";
+
+    enteredCode = "";
+    updateDots();
 }
 
-function checkBirthday(){
+function enterDigit(num){
 
-    let value =
-    document.getElementById("birthdayInput")
-    .value
-    .trim()
-    .toLowerCase();
+    if(enteredCode.length >= 4) return;
 
-    if(
-        value==="12/3" ||
-        value==="dec 3" ||
-        value==="december 3"
-    ){
+    enteredCode += num;
 
-        showLoveQuestion();
+    updateDots();
 
-    }else{
+    if(enteredCode.length === 4){
 
-        alert("⚠️ Suspicious user detected. Try again.");
+        setTimeout(()=>{
+
+            if(enteredCode === "1203"){
+
+                showLoveQuestion();
+
+            }else{
+
+                alert("⚠️ Wrong passcode!");
+
+                enteredCode = "";
+                updateDots();
+            }
+
+        },300);
     }
+}
 
+function deleteDigit(){
+
+    enteredCode = enteredCode.slice(0,-1);
+
+    updateDots();
+}
+
+function updateDots(){
+
+    const dots = document.querySelectorAll(".dot");
+
+    dots.forEach((dot,index)=>{
+
+        if(index < enteredCode.length){
+            dot.classList.add("filled");
+        }else{
+            dot.classList.remove("filled");
+        }
+
+    });
 }
 
 function showLoveQuestion(){
 
-    document.getElementById("birthdayInput")
+    document.getElementById("passcodeScreen")
     .classList.add("hidden");
 
     document.getElementById("popupTitle").innerText =
@@ -309,12 +411,6 @@ function showSuccess(){
 
     User requires hugs immediately.
 
-    <br><br>
-
-    Congratulations!
-
-    You passed all security checks.
-
     </p>
 
     <br>
@@ -335,7 +431,7 @@ function showReward(){
     <div id="loading" class="loading"></div>
 
     `;
-    
+
     let lines = [
         "Verifying husband credentials... ✅",
         "Loading birthday package... ✅",
@@ -366,7 +462,6 @@ function showReward(){
         }
 
     },1000);
-
 }
 
 function showAngryMode(){
@@ -393,18 +488,18 @@ function showAngryMode(){
     <br>
 
     <button onclick="location.reload()">
-        TRY AGAIN
+    TRY AGAIN
     </button>
 
     `;
 
     const rain = document.getElementById("emojiRain");
 
-    rain.innerHTML = "";
+    rain.innerHTML="";
 
     for(let i=0;i<100;i++){
 
-        let emoji = document.createElement("div");
+        let emoji=document.createElement("div");
 
         emoji.className="emoji";
 
@@ -417,7 +512,6 @@ function showAngryMode(){
 
         rain.appendChild(emoji);
     }
-
 }
 
 </script>
